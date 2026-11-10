@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { cardReturn } from '@/lib/card-return';
-import { links } from '@/lib/data';
 import type { FolderName, NavFolders } from '@/lib/nav';
+import { homeNav, siteNav } from '@/lib/site-nav';
 
 const ROW = '[data-tree-row]';
 
@@ -149,38 +149,27 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
 
   return (
     <nav ref={navRef} aria-label="Site" className="text-sm">
-      <Link href="/" data-tree-row className="tree-row !px-0 !text-ink">
-        rawnak
+      <Link href={homeNav.href} data-tree-row className="tree-row !px-0 !text-ink">
+        {homeNav.label}
       </Link>
 
       <ul className="tree">
-        <li>
-          <Link
-            href={links.summary}
-            data-tree-row
-            aria-current={ariaCurrent(links.summary)}
-            className="tree-row"
-          >
-            summary
-          </Link>
-        </li>
-        {renderFolder('blog')}
-        <li>
-          <Link href="/work" data-tree-row aria-current={ariaCurrent('/work')} className="tree-row">
-            work
-          </Link>
-        </li>
-        {renderFolder('projects')}
-        <li>
-          <Link
-            href="/contact"
-            data-tree-row
-            aria-current={ariaCurrent('/contact')}
-            className="tree-row"
-          >
-            contact
-          </Link>
-        </li>
+        {siteNav.map((entry) =>
+          entry.kind === 'folder' ? (
+            <Fragment key={entry.name}>{renderFolder(entry.name)}</Fragment>
+          ) : (
+            <li key={entry.href}>
+              <Link
+                href={entry.href}
+                data-tree-row
+                aria-current={ariaCurrent(entry.href)}
+                className="tree-row"
+              >
+                {entry.label}
+              </Link>
+            </li>
+          ),
+        )}
       </ul>
     </nav>
   );

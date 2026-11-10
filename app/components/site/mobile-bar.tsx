@@ -1,13 +1,17 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { links } from '@/lib/data';
-import type { FolderName, NavFolders } from '@/lib/nav';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import type { FolderName, NavFolders } from "@/lib/nav";
+import { homeNav, siteNav, type SiteNavEntry } from "@/lib/site-nav";
+
+const split = Math.ceil(siteNav.length / 2);
+const left = siteNav.slice(0, split);
+const right = siteNav.slice(split);
 
 const tabClass =
-  'px-1 py-3 text-muted transition-colors aria-[current=page]:text-ink aria-[expanded=true]:text-ink';
+  "px-2 py-1 text-muted transition-colors aria-[current=page]:bg-ink aria-[current=page]:text-black aria-[expanded=true]:bg-ink aria-[expanded=true]:text-black";
 
 export function MobileBar({ folders }: { folders: NavFolders }) {
   const pathname = usePathname();
@@ -17,16 +21,22 @@ export function MobileBar({ folders }: { folders: NavFolders }) {
     setOpenFolder(null);
   }, [pathname]);
 
-  const ariaCurrent = (active: boolean) => (active ? 'page' : undefined);
+  const ariaCurrent = (active: boolean) => (active ? "page" : undefined);
 
   const tab = (href: string, label: string) => (
-    <Link href={href} aria-current={ariaCurrent(pathname === href)} className={tabClass}>
-      [{label}]
+    <Link
+      key={href}
+      href={href}
+      aria-current={ariaCurrent(pathname === href)}
+      className={tabClass}
+    >
+      {label}
     </Link>
   );
 
   const folderTab = (name: FolderName) => (
     <button
+      key={name}
       type="button"
       aria-expanded={openFolder === name}
       aria-controls="mobile-folder-list"
@@ -34,9 +44,12 @@ export function MobileBar({ folders }: { folders: NavFolders }) {
       onClick={() => setOpenFolder((open) => (open === name ? null : name))}
       className={`${tabClass} cursor-pointer`}
     >
-      [{name}]
+      {name}
     </button>
   );
+
+  const entry = (item: SiteNavEntry) =>
+    item.kind === "folder" ? folderTab(item.name) : tab(item.href, item.label);
 
   return (
     <div className="md:hidden">
@@ -51,20 +64,23 @@ export function MobileBar({ folders }: { folders: NavFolders }) {
 
       <nav
         aria-label="Site"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-rule bg-black pb-[env(safe-area-inset-bottom)] text-[0.75rem]"
+        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-50 border border-rule bg-surface p-1 text-[0.8rem] shadow-[0_8px_24px_rgb(0_0_0/60%)]"
       >
         {openFolder ? (
           <ul
             id="mobile-folder-list"
-            className="tree absolute inset-x-0 bottom-full border-t border-rule bg-black px-6 py-4"
+            className="absolute -inset-x-px bottom-full mb-2 border border-rule bg-surface px-3 py-3 shadow-[0_8px_24px_rgb(0_0_0/60%)] [--row-h:2rem]"
           >
-            {folders[openFolder].map((item) => (
+            {folders[openFolder].map((item, index) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={ariaCurrent(pathname === item.href)}
-                  className="tree-row"
+                  className="tree-row gap-3 aria-[current=page]:bg-black"
                 >
+                  <span aria-hidden="true" className="text-muted/50 tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
                   <span className="tree-label">{item.title}</span>
                 </Link>
               </li>
@@ -72,13 +88,10 @@ export function MobileBar({ folders }: { folders: NavFolders }) {
           </ul>
         ) : null}
 
-        <div className="flex justify-center gap-1">
-          {tab(links.summary, 'summary')}
-          {folderTab('blog')}
-          {tab('/', 'card')}
-          {tab('/work', 'work')}
-          {folderTab('projects')}
-          {tab('/contact', 'contact')}
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center">
+          <div className="flex justify-evenly">{left.map(entry)}</div>
+          {tab(homeNav.href, homeNav.label)}
+          <div className="flex justify-evenly">{right.map(entry)}</div>
         </div>
       </nav>
     </div>
