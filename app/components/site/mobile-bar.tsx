@@ -64,12 +64,12 @@ export function MobileBar({ folders }: { folders: NavFolders }) {
 
       <nav
         aria-label="Site"
-        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-50 border border-rule bg-surface p-1 text-[0.8rem] shadow-[0_8px_24px_rgb(0_0_0/60%)]"
+        className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-50 bg-surface p-1 text-[0.8rem] shadow-[0_8px_24px_rgb(0_0_0/60%)]"
       >
         {openFolder ? (
           <ul
             id="mobile-folder-list"
-            className="absolute -inset-x-px bottom-full mb-2 border border-rule bg-surface px-3 py-3 shadow-[0_8px_24px_rgb(0_0_0/60%)] [--row-h:2rem]"
+            className="absolute inset-x-0 bottom-full mb-2 bg-surface px-3 py-3 shadow-[0_8px_24px_rgb(0_0_0/60%)] [--row-h:2rem]"
           >
             {folders[openFolder].map((item, index) => (
               <li key={item.href}>

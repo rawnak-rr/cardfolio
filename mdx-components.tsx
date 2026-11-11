@@ -5,9 +5,9 @@ import { PhotoNote, PhotoStory, StorySummary } from '@/app/components/site/photo
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     h2: ({ children }) => (
-      <h2 className="mt-14 text-[1.25rem] leading-tight text-ink">{children}</h2>
+      <h2 className="mt-14 text-[1.25rem] text-ink">{children}</h2>
     ),
-    h3: ({ children }) => <h3 className="mt-10 text-base leading-tight text-ink">{children}</h3>,
+    h3: ({ children }) => <h3 className="mt-10 text-base text-ink">{children}</h3>,
     p: ({ children }) => (
       <p className="body-text mt-6">{children}</p>
     ),
@@ -24,12 +24,12 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </blockquote>
     ),
     ul: ({ children }) => (
-      <ul className="mt-6 list-disc space-y-2 pl-5 text-[0.95rem] leading-[1.75] text-body">
+      <ul className="mt-6 list-disc space-y-2 pl-5 text-[0.95rem] text-body">
         {children}
       </ul>
     ),
     ol: ({ children }) => (
-      <ol className="mt-6 list-decimal space-y-2 pl-5 text-[0.95rem] leading-[1.75] text-body">
+      <ol className="mt-6 list-decimal space-y-2 pl-5 text-[0.95rem] text-body">
         {children}
       </ol>
     ),

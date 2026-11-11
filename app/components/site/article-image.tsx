@@ -40,7 +40,7 @@ export function ArticleFigure({ alt, caption, className, ...props }: ArticleFigu
         className={joinClassNames(imageClassName, className)}
       />
       {caption ? (
-        <figcaption className="mt-3 text-[0.7rem] leading-relaxed text-muted">{caption}</figcaption>
+        <figcaption className="mt-3 text-[0.7rem] text-muted">{caption}</figcaption>
       ) : null}
     </figure>
   );

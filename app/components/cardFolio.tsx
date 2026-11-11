@@ -300,7 +300,7 @@ export function CardFolio() {
         onPointerLeave={handlePointerLeave}
         onLeaveClick={handleLeaveClick}
       />
-      <p className={`text-xs uppercase tracking-wide text-neutral-600 transition-opacity duration-300 ${
+      <p className={`text-xs uppercase text-neutral-600 transition-opacity duration-300 ${
         showHint && cardStable ? 'opacity-100' : 'opacity-0'
       }`}>
         tap to flip

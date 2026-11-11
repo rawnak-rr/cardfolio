@@ -36,8 +36,8 @@ export default async function PostPage({ params }: PostPageProps) {
       <PageHeader
         meta={
           <>
-            <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time> ·{' '}
-            {post.readingTime} min read
+            <time dateTime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time> [
+            {post.readingTime} min read]
           </>
         }
         title={post.title}

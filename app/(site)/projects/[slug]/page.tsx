@@ -37,8 +37,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <article>
-      <PageHeader meta={project.stack.join(', ')} title={project.name} />
-      <p className="mt-4 text-[0.95rem] text-ink">{project.tagline}</p>
+      <PageHeader title={project.name} />
+      <p className="mt-3 text-[0.95rem] text-muted">{project.tagline}</p>
 
       <div className="mt-12 space-y-6">
         {project.about.map((paragraph) => (
@@ -48,17 +48,20 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         ))}
       </div>
 
-      <section aria-label="project links" className="mt-14">
-        <ul className="space-y-2 text-[0.95rem]">
-          {project.links.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} target="_blank" rel="noopener noreferrer" className="article-link text-body">
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="mt-14 space-y-2 text-[0.8rem]">
+        <p className="text-body">{project.stack.join(', ')}</p>
+        {project.links.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="article-link block w-fit text-body"
+          >
+            {link.label}
+          </a>
+        ))}
+      </div>
 
       {writing.length > 0 ? (
         <section aria-labelledby="project-writing" className="mt-14">
