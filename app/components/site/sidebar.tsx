@@ -24,12 +24,12 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
   const router = useRouter();
   const navRef = useRef<HTMLElement>(null);
   const [openFolders, setOpenFolders] = useState<Record<FolderName, boolean>>({
-    blog: true,
     projects: true,
   });
 
 
-  const ariaCurrent = (href: string) => (pathname === href ? 'page' : undefined);
+  const ariaCurrent = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined;
 
   useEffect(() => {
     cardReturn.pending = true;

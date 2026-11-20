@@ -27,7 +27,7 @@ export function MobileBar({ folders }: { folders: NavFolders }) {
     <Link
       key={href}
       href={href}
-      aria-current={ariaCurrent(pathname === href)}
+      aria-current={ariaCurrent(pathname === href || pathname.startsWith(`${href}/`))}
       className={tabClass}
     >
       {label}

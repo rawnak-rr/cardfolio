@@ -21,6 +21,12 @@ export type WorkItem = {
 
 export const workItems: WorkItem[] = [
   {
+    company: 'Sideway',
+    role: 'Software Engineer',
+    date: 'Nov 2026 - Present',
+    summary: 'just starting.',
+  },
+  {
     company: 'UNSW Redback Racing (Formula SAE)',
     role: 'Software Engineer, Vehicle Analytics',
     date: 'Mar 2026 - Present',

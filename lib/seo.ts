@@ -38,6 +38,11 @@ export const routeMetadata = {
     title: 'rawnak',
     description: siteDescription,
   },
+  blog: {
+    path: '/blog',
+    title: 'Blog | rawnak',
+    description: 'Writing from rawnak on software, Formula SAE, and everything in between.',
+  },
   work: {
     path: '/work',
     title: 'Work | rawnak',

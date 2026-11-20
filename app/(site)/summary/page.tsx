@@ -36,16 +36,17 @@ export default function SummaryPage() {
       </p>
       <p className="body-text">
         I love working on performance and optimisation problems. I like to think
-        I have a knack for UX too, and I enjoy making components that get a little
-        &ldquo;whoa&rdquo; out of people.
+        I have a knack for UX too, and I enjoy making components that get a
+        little &ldquo;whoa&rdquo; out of people.
       </p>
       <p className="body-text">
-        I&apos;m building up my maths and foundations for LLMs. I&apos;m
-        interested in working in fields related to inference, AI safety, or even
-        a new form of ML. On the hardware side, I&apos;m taking courses to learn
-        more about FPGAs, circuits and PCBs, and teaching myself CUDA. While my
-        interests sound very diverse, I think with the lowered barrier to entry,
-        being able to do it all is definitely more fun.
+        I&apos;m currently building up my maths and foundations for LLMs.
+        I&apos;m interested in working in fields related to inference, AI
+        safety, or even a new form of ML. On the hardware side, I&apos;m taking
+        courses to learn more about FPGAs, circuits and PCBs, and teaching
+        myself CUDA. While my interests sound very diverse, I think with the
+        lowered barrier to entry, being able to do it all is definitely more
+        fun.
       </p>
       <p className="body-text">
         We kind of peaked with our telemetry software at Redback this year, and
