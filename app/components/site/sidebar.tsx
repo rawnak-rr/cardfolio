@@ -9,6 +9,8 @@ import { homeNav, siteNav } from '@/lib/site-nav';
 
 const ROW = '[data-tree-row]';
 
+const rowClass = 'tree-row aria-[current=page]:bg-ink aria-[current=page]:text-black';
+
 function isEditableTarget(target: EventTarget | null) {
   return (
     target instanceof HTMLElement &&
@@ -135,7 +137,7 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
                   data-tree-row
                   data-tree-parent={`#tree-${name}-toggle`}
                   aria-current={ariaCurrent(item.href)}
-                  className="tree-row"
+                  className={rowClass}
                 >
                   <span className="tree-label">{item.title}</span>
                 </Link>
@@ -163,7 +165,7 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
                 href={entry.href}
                 data-tree-row
                 aria-current={ariaCurrent(entry.href)}
-                className="tree-row"
+                className={rowClass}
               >
                 {entry.label}
               </Link>
