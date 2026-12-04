@@ -2,14 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { cardReturn } from '@/lib/card-return';
-import type { FolderName, NavFolders } from '@/lib/nav';
-import { homeNav, siteNav } from '@/lib/site-nav';
+import { homeNav, isNavActive, siteNav } from '@/lib/site-nav';
 
 const ROW = '[data-tree-row]';
-
-const rowClass = 'tree-row aria-[current=page]:bg-ink aria-[current=page]:text-black';
 
 function isEditableTarget(target: EventTarget | null) {
   return (
@@ -19,25 +16,14 @@ function isEditableTarget(target: EventTarget | null) {
   );
 }
 
-export function Sidebar({ folders }: { folders: NavFolders }) {
+export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const navRef = useRef<HTMLElement>(null);
-  const [openFolders, setOpenFolders] = useState<Record<FolderName, boolean>>({
-    projects: true,
-  });
-
-
-  const ariaCurrent = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined;
 
   useEffect(() => {
     cardReturn.pending = true;
   }, []);
-
-  function setFolderOpen(name: FolderName, open: boolean) {
-    setOpenFolders((current) => ({ ...current, [name]: open }));
-  }
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -54,9 +40,7 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
       const nav = navRef.current;
       if (!nav) return;
 
-      const rows = Array.from(nav.querySelectorAll<HTMLElement>(ROW)).filter(
-        (row) => !row.closest('[inert]'),
-      );
+      const rows = Array.from(nav.querySelectorAll<HTMLElement>(ROW));
       const index = rows.indexOf(document.activeElement as HTMLElement);
 
       if (index === -1) {
@@ -70,10 +54,6 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
         return;
       }
 
-      const row = rows[index];
-      const folder = row.dataset.folder as FolderName | undefined;
-      const isOpen = row.getAttribute('aria-expanded') === 'true';
-
       switch (event.key) {
         case 'ArrowDown':
           event.preventDefault();
@@ -85,20 +65,11 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
           break;
         case 'ArrowRight':
           event.preventDefault();
-          if (folder && !isOpen) setFolderOpen(folder, true);
-          else if (folder) rows[index + 1]?.focus();
-          else row.click();
-          break;
-        case 'ArrowLeft':
-          event.preventDefault();
-          if (folder && isOpen) setFolderOpen(folder, false);
-          else if (row.dataset.treeParent) {
-            nav.querySelector<HTMLElement>(row.dataset.treeParent)?.focus();
-          }
+          rows[index].click();
           break;
         case 'Escape':
           event.preventDefault();
-          row.blur();
+          rows[index].blur();
           break;
       }
     };
@@ -107,48 +78,6 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [router]);
 
-  const renderFolder = (name: FolderName) => {
-    const open = openFolders[name];
-    return (
-      <li>
-        <button
-          type="button"
-          id={`tree-${name}-toggle`}
-          data-tree-row
-          data-folder={name}
-          aria-expanded={open}
-          aria-controls={`tree-${name}`}
-          onClick={() => setFolderOpen(name, !open)}
-          className="tree-row"
-        >
-          <span className="tree-label">{name}</span>
-          <span className="tree-chevron" aria-hidden="true">
-            ▾
-          </span>
-        </button>
-
-        <div id={`tree-${name}`} className="tree-children" data-collapsed={!open} inert={!open}>
-          <ul className="tree">
-            {folders[name].map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  title={item.title}
-                  data-tree-row
-                  data-tree-parent={`#tree-${name}-toggle`}
-                  aria-current={ariaCurrent(item.href)}
-                  className={rowClass}
-                >
-                  <span className="tree-label">{item.title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </li>
-    );
-  };
-
   return (
     <nav ref={navRef} aria-label="Site" className="text-sm">
       <Link href={homeNav.href} data-tree-row className="tree-row !px-0 !text-ink">
@@ -156,22 +85,18 @@ export function Sidebar({ folders }: { folders: NavFolders }) {
       </Link>
 
       <ul className="tree">
-        {siteNav.map((entry) =>
-          entry.kind === 'folder' ? (
-            <Fragment key={entry.name}>{renderFolder(entry.name)}</Fragment>
-          ) : (
-            <li key={entry.href}>
-              <Link
-                href={entry.href}
-                data-tree-row
-                aria-current={ariaCurrent(entry.href)}
-                className={rowClass}
-              >
-                {entry.label}
-              </Link>
-            </li>
-          ),
-        )}
+        {siteNav.map(({ href, label }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              data-tree-row
+              aria-current={isNavActive(pathname, href) ? 'page' : undefined}
+              className="tree-row"
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

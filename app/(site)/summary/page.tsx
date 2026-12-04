@@ -46,15 +46,8 @@ export default function SummaryPage() {
         courses to learn more about FPGAs, circuits and PCBs, and teaching
         myself CUDA. While my interests sound very diverse, I think with the
         lowered barrier to entry, being able to do it all is definitely more
-        fun.
-      </p>
-      <p className="body-text">
-        We kind of peaked with our telemetry software at Redback this year, and
-        with my added knowledge of hardware, I would love to contribute to
-        building the car, anything from designing a PCB to a custom ECU
-        (kidding.....). This would essentially enable me to work on a hardware
-        project, plus give me a deeper understanding of the software&apos;s use
-        cases and maybe open up new possibilities for work.
+        fun. I also want to have some impact on how the car is built itself for
+        next year's RB27.
       </p>
       <p className="body-text">
         Outside of that, I mostly play FPS games. I used to play professionally

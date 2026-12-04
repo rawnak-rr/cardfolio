@@ -1,16 +1,17 @@
 import { links } from '@/lib/data';
-import type { FolderName } from '@/lib/nav';
 
-export type SiteNavEntry =
-  | { kind: 'link'; href: string; label: string }
-  | { kind: 'folder'; name: FolderName };
+export type SiteNavEntry = { href: string; label: string };
 
-export const homeNav = { href: '/', label: 'rawnak' };
+export const homeNav: SiteNavEntry = { href: '/', label: 'rawnak' };
 
 export const siteNav: SiteNavEntry[] = [
-  { kind: 'link', href: links.summary, label: 'summary' },
-  { kind: 'link', href: '/blog', label: 'blog' },
-  { kind: 'link', href: '/work', label: 'work' },
-  { kind: 'folder', name: 'projects' },
-  { kind: 'link', href: '/contact', label: 'contact' },
+  { href: links.summary, label: 'summary' },
+  { href: '/blog', label: 'blog' },
+  { href: '/work', label: 'work' },
+  { href: '/projects', label: 'projects' },
+  { href: '/contact', label: 'contact' },
 ];
+
+export function isNavActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

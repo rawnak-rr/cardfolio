@@ -49,6 +49,11 @@ export const routeMetadata = {
     description:
       'Selected software work from rawnak across vehicle telemetry, education platforms, and pickup soccer technology.',
   },
+  projects: {
+    path: '/projects',
+    title: 'Projects | rawnak',
+    description: 'Projects rawnak has built, from LLM tooling to vehicle telemetry.',
+  },
   contact: {
     path: '/contact',
     title: 'Contact | rawnak',

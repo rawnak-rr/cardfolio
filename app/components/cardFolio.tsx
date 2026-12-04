@@ -281,12 +281,6 @@ export function CardFolio() {
     flipCard(x < 0.5 ? -1 : 1);
   };
 
-  const handleCardKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault();
-    flipCard(1);
-  };
-
   return (
     <main className="min-h-screen flex flex-col items-center justify-center gap-6 px-6 py-12 overflow-hidden">
       <Card
@@ -294,7 +288,6 @@ export function CardFolio() {
         cardContainerRef={cardContainerRef}
         isFlipped={isFlipped}
         onCardToggle={handleCardToggle}
-        onCardKeyDown={handleCardKeyDown}
         onPointerEnter={handlePointerEnter}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}

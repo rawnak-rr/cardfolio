@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent, MouseEvent, PointerEvent, RefObject } from "react";
+import type { MouseEvent, PointerEvent, RefObject } from "react";
 import { useCopyEmail } from "@/app/components/use-copy-email";
 import { links, profile } from "@/lib/data";
 
@@ -12,7 +12,6 @@ type CardProps = {
   cardContainerRef: RefObject<HTMLDivElement | null>;
   isFlipped: boolean;
   onCardToggle: (e: MouseEvent<HTMLDivElement>) => void;
-  onCardKeyDown: (e: KeyboardEvent<HTMLDivElement>) => void;
   onPointerEnter: (e: PointerEvent<HTMLDivElement>) => void;
   onPointerMove: (e: PointerEvent<HTMLDivElement>) => void;
   onPointerLeave: () => void;
@@ -24,7 +23,6 @@ export function Card({
   cardContainerRef,
   isFlipped,
   onCardToggle,
-  onCardKeyDown,
   onPointerEnter,
   onPointerMove,
   onPointerLeave,
@@ -41,13 +39,11 @@ export function Card({
     <div ref={cardContainerRef} className="w-[min(90vw,420px)] relative z-10">
       <div
         role="button"
-        tabIndex={0}
         className="card-button"
         onPointerEnter={onPointerEnter}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
         onClick={onCardToggle}
-        onKeyDown={onCardKeyDown}
         aria-label={isFlipped ? "Show front of card" : "Show back of card"}
       >
         <div ref={cardRef} className="flip-card">
@@ -69,6 +65,7 @@ export function Card({
               <div className="flex flex-col items-start gap-2">
                 <button
                   type="button"
+                  tabIndex={-1}
                   className={`${linkClass} cursor-pointer`}
                   onClick={handleCopyEmail}
                 >
@@ -78,13 +75,19 @@ export function Card({
                   href={links.github}
                   target="_blank"
                   rel="noopener noreferrer"
+                  tabIndex={-1}
                   className={linkClass}
                   onClick={(e) => e.stopPropagation()}
                 >
                   github.com/rawnak-rr
                 </a>
               </div>
-              <a href={links.summary} className={linkClass} onClick={onLeaveClick}>
+              <a
+                href={links.summary}
+                tabIndex={-1}
+                className={linkClass}
+                onClick={onLeaveClick}
+              >
                 open →
               </a>
             </div>

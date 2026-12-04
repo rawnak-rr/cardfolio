@@ -13,7 +13,7 @@ export default function BlogPage() {
       <h1 id="blog-title" className="sr-only">
         blog
       </h1>
-      <ol>
+      <ol className="-mt-3">
         {posts.map((post) => (
           <li key={post.slug}>
             <Link

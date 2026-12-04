@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { workItems } from '@/lib/data';
 
 export function Work() {
-  const [openCompany, setOpenCompany] = useState(workItems[0]?.company ?? '');
+  const [openCompany, setOpenCompany] = useState('');
 
   return (
     <div className="space-y-8">

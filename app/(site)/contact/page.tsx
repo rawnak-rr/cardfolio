@@ -8,7 +8,7 @@ export default function ContactPage() {
   return (
     <section
       aria-labelledby="contact-title"
-      className="flex min-h-[calc(100dvh-9rem)] items-center justify-center md:min-h-[calc(100dvh-12rem)]"
+      className="flex min-h-[calc(100dvh-9rem)] items-center justify-center md:-mt-2 md:min-h-0 md:items-start"
     >
       <h1 id="contact-title" className="sr-only">
         contact
