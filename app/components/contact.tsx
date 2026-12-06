@@ -5,7 +5,7 @@ import { links, profile } from '@/lib/data';
 
 const socials = [
   { href: links.github, label: 'github.com/rawnak-rr' },
-  { href: links.linkedin, label: 'linkedin.com/in/xdefT' },
+  { href: links.linkedin, label: 'linkedin.com/in/xdeft' },
   { href: links.x, label: 'x.com/xdeflickz' },
 ];
 

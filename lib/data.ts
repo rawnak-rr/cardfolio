@@ -7,7 +7,7 @@ export const profile = {
 
 export const links = {
   github: "https://github.com/rawnak-rr",
-  linkedin: "https://www.linkedin.com/in/xdef",
+  linkedin: "https://www.linkedin.com/in/xdeft",
   x: "https://x.com/xdeflickz",
   summary: "/summary",
 };

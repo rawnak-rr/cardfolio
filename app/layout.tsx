@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import {
-  absoluteUrl,
-  ogImageAlt,
   routeMetadata,
   seoKeywords,
+  shareMetadata,
   siteDescription,
   siteName,
   siteUrl,
@@ -24,6 +23,7 @@ const iosevka = localFont({
 });
 
 export const metadata: Metadata = {
+  ...shareMetadata(routeMetadata.home),
   metadataBase: new URL(siteUrl),
   applicationName: siteName,
   title: {
@@ -35,31 +35,6 @@ export const metadata: Metadata = {
   authors: [{ name: 'rawnak', url: siteUrl }],
   creator: 'rawnak',
   publisher: 'rawnak',
-  alternates: {
-    canonical: routeMetadata.home.path,
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'en_AU',
-    url: routeMetadata.home.path,
-    siteName,
-    title: routeMetadata.home.title,
-    description: siteDescription,
-    images: [
-      {
-        url: absoluteUrl('/opengraph-image'),
-        width: 1200,
-        height: 630,
-        alt: ogImageAlt,
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: routeMetadata.home.title,
-    description: siteDescription,
-    images: [absoluteUrl('/opengraph-image')],
-  },
   robots: {
     index: true,
     follow: true,

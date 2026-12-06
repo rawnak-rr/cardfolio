@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import type { ComponentType } from 'react';
+import { excerpt, firstImage, postProse, readingTime, type PostImage } from '@/lib/post-text';
 
 import RodeoTrap, { frontmatter as rodeoTrapMeta } from '@/content/posts/rodeo-trap.mdx';
 import ShortSpanMemory, {
@@ -10,27 +13,39 @@ import TrackDayAtRedbackRacing, {
 
 export type PostFrontmatter = {
   title: string;
-  description: string;
   publishedAt: string;
-  readingTime: number;
   project?: string;
 };
 
-export type Post = PostFrontmatter & {
-  slug: string;
-  Content: ComponentType;
+/** Derived from the post body, so it can't drift from what the post says. */
+type PostStats = {
+  readingTime: number;
+  excerpt: string;
+  image?: PostImage;
 };
+
+export type Post = PostFrontmatter &
+  PostStats & {
+    slug: string;
+    Content: ComponentType;
+  };
 
 export type PostSummary = Omit<Post, 'Content'>;
 
+function postStats(slug: string): PostStats {
+  const source = readFileSync(path.join(process.cwd(), 'content/posts', `${slug}.mdx`), 'utf8');
+  const prose = postProse(source);
+  return { readingTime: readingTime(prose), excerpt: excerpt(prose), image: firstImage(source) };
+}
+
+function post(slug: string, meta: PostFrontmatter, Content: ComponentType): Post {
+  return { slug, ...meta, ...postStats(slug), Content };
+}
+
 const postRegistry: Post[] = [
-  { slug: 'rodeo-trap', ...rodeoTrapMeta, Content: RodeoTrap },
-  { slug: 'short-span-memory', ...shortSpanMemoryMeta, Content: ShortSpanMemory },
-  {
-    slug: 'track-day-at-redback-racing',
-    ...trackDayAtRedbackRacingMeta,
-    Content: TrackDayAtRedbackRacing,
-  },
+  post('rodeo-trap', rodeoTrapMeta, RodeoTrap),
+  post('short-span-memory', shortSpanMemoryMeta, ShortSpanMemory),
+  post('track-day-at-redback-racing', trackDayAtRedbackRacingMeta, TrackDayAtRedbackRacing),
 ];
 
 export function getAllPosts(): Post[] {

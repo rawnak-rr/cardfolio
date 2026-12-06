@@ -1,17 +1,8 @@
 import type { Metadata, MetadataRoute } from 'next';
 import { links, profile, workItems } from '@/lib/data';
 
-function normalizeSiteUrl(url: string) {
-  const withProtocol = /^https?:\/\//.test(url) ? url : `https://${url}`;
-  return withProtocol.replace(/\/$/, '');
-}
-
-export const siteUrl = normalizeSiteUrl(
-  process.env.NEXT_PUBLIC_SITE_URL ??
-    process.env.VERCEL_PROJECT_PRODUCTION_URL ??
-    process.env.VERCEL_URL ??
-    'https://www.rawnak-cardfolio.dev',
-);
+// rawnakk.me redirects here, so www is the one canonical origin.
+export const siteUrl = 'https://www.rawnakk.me';
 
 export const siteName = 'rawnak';
 
@@ -37,6 +28,11 @@ export const routeMetadata = {
     path: '/',
     title: 'rawnak',
     description: siteDescription,
+  },
+  summary: {
+    path: '/summary',
+    title: 'Summary | rawnak',
+    description: 'What rawnak is up to these days.',
   },
   blog: {
     path: '/blog',
@@ -66,16 +62,61 @@ export function absoluteUrl(path = '/') {
   return new URL(path, siteUrl).toString();
 }
 
-export function pageMetadata(key: keyof typeof routeMetadata): Metadata {
-  const { path, title, description } = routeMetadata[key];
+type SharedPage = { path: string; title: string; description: string };
+
+type ShareOptions = {
+  /** Omit when the route has its own opengraph-image file, which Next adds instead. */
+  defaultImage?: boolean;
+  publishedTime?: string;
+};
+
+/**
+ * Square and under 401px wide, so link previews render as a small thumbnail
+ * beside the text (LinkedIn, Facebook, WhatsApp, Slack) rather than a banner.
+ */
+export const shareImageSize = { width: 400, height: 400 };
+
+const defaultShareImage = {
+  url: absoluteUrl('/opengraph-image'),
+  ...shareImageSize,
+  alt: ogImageAlt,
+};
+
+/**
+ * A page that sets openGraph or twitter replaces the root layout's objects
+ * wholesale, so every page has to emit the complete set itself.
+ */
+export function shareMetadata(
+  { path, title, description }: SharedPage,
+  { defaultImage = true, publishedTime }: ShareOptions = {},
+): Metadata {
+  const shared = {
+    locale: 'en_AU',
+    siteName,
+    title,
+    description,
+    url: path,
+    ...(defaultImage && { images: [defaultShareImage] }),
+  };
 
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path },
-    twitter: { title, description },
+    openGraph: publishedTime
+      ? { ...shared, type: 'article', publishedTime }
+      : { ...shared, type: 'website' },
+    twitter: {
+      card: 'summary',
+      title,
+      description,
+      ...(defaultImage && { images: [defaultShareImage.url] }),
+    },
   };
+}
+
+export function pageMetadata(key: keyof typeof routeMetadata): Metadata {
+  return shareMetadata(routeMetadata[key]);
 }
 
 export function getSitemapEntries(): MetadataRoute.Sitemap {

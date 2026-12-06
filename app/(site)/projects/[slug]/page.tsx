@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { PageHeader } from '@/app/components/site/page-header';
 import { formatPostDate, getPostsForProject } from '@/lib/posts';
 import { getProject, projects } from '@/lib/projects';
+import { shareMetadata } from '@/lib/seo';
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -19,11 +20,11 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const project = getProject((await params).slug);
   if (!project) return {};
 
-  return {
+  return shareMetadata({
+    path: `/projects/${project.slug}`,
     title: `${project.name} | rawnak`,
     description: project.tagline,
-    alternates: { canonical: `/projects/${project.slug}` },
-  };
+  });
 }
 
 const headingClass = 'text-[0.7rem] text-muted';

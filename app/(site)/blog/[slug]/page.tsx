@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/app/components/site/page-header';
 import { formatPostDate, getAllPosts, getPost } from '@/lib/posts';
+import { shareMetadata } from '@/lib/seo';
 
 type PostPageProps = {
   params: Promise<{ slug: string }>;
@@ -17,11 +18,10 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   const post = getPost((await params).slug);
   if (!post) return {};
 
-  return {
-    title: `${post.title} | rawnak`,
-    description: post.description,
-    alternates: { canonical: `/blog/${post.slug}` },
-  };
+  return shareMetadata(
+    { path: `/blog/${post.slug}`, title: `${post.title} | rawnak`, description: post.excerpt },
+    { defaultImage: false, publishedTime: post.publishedAt },
+  );
 }
 
 export default async function PostPage({ params }: PostPageProps) {

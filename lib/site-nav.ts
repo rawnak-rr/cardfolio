@@ -2,7 +2,7 @@ import { links } from '@/lib/data';
 
 export type SiteNavEntry = { href: string; label: string };
 
-export const homeNav: SiteNavEntry = { href: '/', label: 'rawnak' };
+export const homeNav: SiteNavEntry = { href: '/', label: 'home' };
 
 export const siteNav: SiteNavEntry[] = [
   { href: links.summary, label: 'summary' },

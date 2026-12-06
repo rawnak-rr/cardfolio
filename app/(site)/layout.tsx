@@ -1,6 +1,11 @@
+import type { Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { MobileBar } from '@/app/components/site/mobile-bar';
 import { Sidebar } from '@/app/components/site/sidebar';
+
+// Matches bg-page, so the phone's browser bar blends into these pages like it
+// does with the black home page.
+export const viewport: Viewport = { themeColor: '#161615' };
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (

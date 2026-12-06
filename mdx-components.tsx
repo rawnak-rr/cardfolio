@@ -11,11 +11,16 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     p: ({ children }) => (
       <p className="body-text mt-6">{children}</p>
     ),
-    a: ({ children, href }) => (
-      <a className="article-link" href={href}>
-        {children}
-      </a>
-    ),
+    a: ({ children, href }) =>
+      /^https?:\/\//.test(href ?? '') ? (
+        <a className="article-link" href={href} target="_blank" rel="noopener noreferrer">
+          {children}
+        </a>
+      ) : (
+        <a className="article-link" href={href}>
+          {children}
+        </a>
+      ),
     em: ({ children }) => <em className="text-ink">{children}</em>,
     strong: ({ children }) => <strong className="font-normal text-ink">{children}</strong>,
     blockquote: ({ children }) => (

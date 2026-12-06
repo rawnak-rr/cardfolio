@@ -3,9 +3,7 @@ declare module "*.mdx" {
 
   export const frontmatter: {
     title: string;
-    description: string;
     publishedAt: string;
-    readingTime: number;
   };
 
   const MDXContent: ComponentType;
