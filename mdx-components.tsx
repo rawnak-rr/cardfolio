@@ -29,12 +29,12 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </blockquote>
     ),
     ul: ({ children }) => (
-      <ul className="mt-6 list-disc space-y-2 pl-5 text-[0.95rem] text-body">
+      <ul className="body-text mt-6 list-disc space-y-2 pl-5">
         {children}
       </ul>
     ),
     ol: ({ children }) => (
-      <ol className="mt-6 list-decimal space-y-2 pl-5 text-[0.95rem] text-body">
+      <ol className="body-text mt-6 list-decimal space-y-2 pl-5">
         {children}
       </ol>
     ),

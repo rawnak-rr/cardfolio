@@ -1,7 +1,6 @@
 import type { Metadata, MetadataRoute } from 'next';
 import { links, profile, workItems } from '@/lib/data';
 
-// rawnakk.me redirects here, so www is the one canonical origin.
 export const siteUrl = 'https://www.rawnakk.me';
 
 export const siteName = 'rawnak';
@@ -65,15 +64,10 @@ export function absoluteUrl(path = '/') {
 type SharedPage = { path: string; title: string; description: string };
 
 type ShareOptions = {
-  /** Omit when the route has its own opengraph-image file, which Next adds instead. */
   defaultImage?: boolean;
   publishedTime?: string;
 };
 
-/**
- * Square and under 401px wide, so link previews render as a small thumbnail
- * beside the text (LinkedIn, Facebook, WhatsApp, Slack) rather than a banner.
- */
 export const shareImageSize = { width: 400, height: 400 };
 
 const defaultShareImage = {
@@ -82,10 +76,6 @@ const defaultShareImage = {
   alt: ogImageAlt,
 };
 
-/**
- * A page that sets openGraph or twitter replaces the root layout's objects
- * wholesale, so every page has to emit the complete set itself.
- */
 export function shareMetadata(
   { path, title, description }: SharedPage,
   { defaultImage = true, publishedTime }: ShareOptions = {},
@@ -100,7 +90,7 @@ export function shareMetadata(
   };
 
   return {
-    title,
+    title: siteName,
     description,
     alternates: { canonical: path },
     openGraph: publishedTime

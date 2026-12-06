@@ -11,12 +11,10 @@ export const size = shareImageSize;
 export const contentType = 'image/png';
 export const alt = 'A photo from the post';
 
-// Prerender one image per post at build time, like the post pages themselves.
 export function generateStaticParams() {
   return getAllPosts().map((post) => ({ slug: post.slug }));
 }
 
-/** Pixel size from the file header (PNG IHDR or a JPEG SOF marker). */
 function imageDimensions(bytes: Buffer) {
   if (bytes.readUInt32BE(0) === 0x89504e47) {
     return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
@@ -31,10 +29,6 @@ function imageDimensions(bytes: Buffer) {
   throw new Error('Unsupported image format');
 }
 
-/**
- * Crops the photo to the square by hand: the renderer ignores objectPosition
- * and background positioning, so scale to cover and offset by focusY.
- */
 async function croppedPhoto({ src, focusY }: PostImage) {
   const bytes = await readFile(path.join(process.cwd(), 'public', src));
   const { width, height } = imageDimensions(bytes);
@@ -61,7 +55,6 @@ export default async function Image({ params }: ImageProps) {
   const post = getPost(params.slug);
   if (!post) return new Response('Not found', { status: 404 });
 
-  // The app shows the title as text beside the thumbnail, so the image is just the photo.
   return new ImageResponse(
     post.image ? (
       <div style={{ display: 'flex', position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}>

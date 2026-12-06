@@ -17,7 +17,6 @@ export type PostFrontmatter = {
   project?: string;
 };
 
-/** Derived from the post body, so it can't drift from what the post says. */
 type PostStats = {
   readingTime: number;
   excerpt: string;

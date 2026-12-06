@@ -6,7 +6,6 @@ export const alt = ogImageAlt;
 export const size = shareImageSize;
 export const contentType = 'image/png';
 
-// The card front, filling the square: orange, name and role bottom-left.
 export default function Image() {
   return new ImageResponse(
     (

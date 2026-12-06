@@ -9,7 +9,7 @@ const left = siteNav.slice(0, split);
 const right = siteNav.slice(split);
 
 const tabClass =
-  "px-2 py-1 text-muted transition-colors aria-[current=page]:bg-ink aria-[current=page]:text-black";
+  "px-2 py-1 text-muted transition-colors aria-[current=page]:bg-accent aria-[current=page]:text-black";
 
 export function MobileBar() {
   const pathname = usePathname();

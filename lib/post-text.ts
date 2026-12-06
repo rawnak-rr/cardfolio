@@ -1,10 +1,6 @@
 const WORDS_PER_MINUTE = 230;
 const EXCERPT_MAX_LENGTH = 200;
 
-/**
- * The readable text of an MDX post: frontmatter, JSX tags, link targets and
- * emphasis markers removed. Paragraphs stay separated by blank lines.
- */
 export function postProse(source: string): string {
   return source
     .replace(/^---\n[\s\S]*?\n---\n/, '')
@@ -18,7 +14,6 @@ export function readingTime(prose: string): number {
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE));
 }
 
-/** The opening sentences of the first paragraph, up to EXCERPT_MAX_LENGTH characters. */
 export function excerpt(prose: string): string {
   const paragraph =
     prose
@@ -39,15 +34,11 @@ export function excerpt(prose: string): string {
   return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
 }
 
-/** focusY: which part stays in view when cropped to a square, 0 = top, 1 = bottom. */
 export type PostImage = { src: string; focusY: number };
 
-// Mirrors how the post itself crops the image square: PhotoNote's
-// object-[center_45%], unless the tag sets object-top or object-bottom.
 const DEFAULT_FOCUS_Y = 0.45;
 const FOCUS_CLASSES: Record<string, number> = { 'object-top': 0, 'object-bottom': 1 };
 
-/** The first image a post shows, from a JSX tag or Markdown image syntax. */
 export function firstImage(source: string): PostImage | undefined {
   const tag = source.match(/<\w+\b[^>]*\bsrc="([^"]+)"[^>]*>/);
   if (tag) {

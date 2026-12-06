@@ -39,9 +39,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return (
     <article>
       <PageHeader title={project.name} />
-      <p className="mt-3 text-[0.95rem] text-muted">{project.tagline}</p>
 
-      <div className="mt-12 space-y-6">
+      <div className="mt-8 space-y-6">
         {project.about.map((paragraph) => (
           <p key={paragraph} className="body-text">
             {paragraph}

@@ -26,6 +26,11 @@ export function Sidebar() {
   }, []);
 
   useEffect(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && navRef.current?.contains(active)) active.blur();
+  }, [pathname]);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.defaultPrevented ||
@@ -46,7 +51,10 @@ export function Sidebar() {
       if (index === -1) {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
           event.preventDefault();
-          (rows.find((row) => row.getAttribute('aria-current') === 'page') ?? rows[0])?.focus();
+          const current = rows.findIndex((row) => row.getAttribute('aria-current') === 'page');
+          const step = event.key === 'ArrowDown' ? 1 : -1;
+          const next = current === -1 ? 0 : Math.min(Math.max(current + step, 0), rows.length - 1);
+          rows[next]?.focus();
         } else if (event.key === 'Escape') {
           event.preventDefault();
           router.push('/');

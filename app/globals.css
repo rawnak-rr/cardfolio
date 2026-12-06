@@ -35,7 +35,7 @@ body {
   border-radius: inherit;
   border: 1px solid rgba(210, 92, 32, 0.55);
   padding: clamp(1.75rem, 4vw, 2.5rem);
-  background-color: #cc5200;
+  background-color: var(--color-accent);
   backface-visibility: hidden;
 }
 
@@ -62,11 +62,13 @@ body {
   --color-surface: #161615;
   --color-page: var(--color-surface);
   --color-nav: #000000;
+  --color-accent: #cc5200;
 }
 
 @layer components {
   .body-text {
-    font-size: 0.95rem;
+    font-size: 1.03rem;
+    line-height: 1.7;
     color: var(--color-body);
     text-wrap: pretty;
   }
@@ -143,7 +145,7 @@ body {
 
   .tree-row[aria-current='page'] {
     color: black;
-    background: var(--color-ink);
+    background: var(--color-accent);
   }
 
   .tree-row:focus-visible {
