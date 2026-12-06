@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ComponentType } from 'react';
-import { excerpt, firstImage, postProse, readingTime, type PostImage } from '@/lib/post-text';
+import { excerpt, postImage, postProse, readingTime, type PostImage } from '@/lib/post-text';
 
 import RodeoTrap, { frontmatter as rodeoTrapMeta } from '@/content/posts/rodeo-trap.mdx';
 import ShortSpanMemory, {
@@ -14,6 +14,7 @@ import TrackDayAtRedbackRacing, {
 export type PostFrontmatter = {
   title: string;
   publishedAt: string;
+  cover?: string;
   project?: string;
 };
 
@@ -31,14 +32,18 @@ export type Post = PostFrontmatter &
 
 export type PostSummary = Omit<Post, 'Content'>;
 
-function postStats(slug: string): PostStats {
+function postStats(slug: string, cover?: string): PostStats {
   const source = readFileSync(path.join(process.cwd(), 'content/posts', `${slug}.mdx`), 'utf8');
   const prose = postProse(source);
-  return { readingTime: readingTime(prose), excerpt: excerpt(prose), image: firstImage(source) };
+  return {
+    readingTime: readingTime(prose),
+    excerpt: excerpt(prose),
+    image: postImage(source, cover),
+  };
 }
 
 function post(slug: string, meta: PostFrontmatter, Content: ComponentType): Post {
-  return { slug, ...meta, ...postStats(slug), Content };
+  return { slug, ...meta, ...postStats(slug, meta.cover), Content };
 }
 
 const postRegistry: Post[] = [

@@ -37,15 +37,28 @@ export function excerpt(prose: string): string {
 export type PostImage = { src: string; focusY: number };
 
 const DEFAULT_FOCUS_Y = 0.45;
-const FOCUS_CLASSES: Record<string, number> = { 'object-top': 0, 'object-bottom': 1 };
+const FOCUS_CLASSES: Record<string, number> = {
+  'object-top': 0,
+  'object-center': 0.5,
+  'object-bottom': 1,
+};
+const IMAGE_TAG = /<\w+\b[^>]*\bsrc="([^"]+)"[^>]*>/g;
 
-export function firstImage(source: string): PostImage | undefined {
-  const tag = source.match(/<\w+\b[^>]*\bsrc="([^"]+)"[^>]*>/);
-  if (tag) {
-    const classes = tag[0].match(/className="([^"]*)"/)?.[1].split(/\s+/) ?? [];
-    const focusY = classes.map((name) => FOCUS_CLASSES[name]).find((y) => y !== undefined);
-    return { src: tag[1], focusY: focusY ?? DEFAULT_FOCUS_Y };
+function focusY(tag: string): number {
+  const classes = tag.match(/className="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+  for (const name of classes) {
+    if (name in FOCUS_CLASSES) return FOCUS_CLASSES[name];
+    const arbitrary = name.match(/^object-\[(?:[\d.]+%_)?([\d.]+)%\]$/);
+    if (arbitrary) return Number(arbitrary[1]) / 100;
   }
+  return DEFAULT_FOCUS_Y;
+}
+
+export function postImage(source: string, cover?: string): PostImage | undefined {
+  const tags = Array.from(source.matchAll(IMAGE_TAG));
+  const tag = cover ? tags.find((match) => match[1] === cover) : tags[0];
+  if (tag) return { src: tag[1], focusY: focusY(tag[0]) };
+  if (cover) return { src: cover, focusY: DEFAULT_FOCUS_Y };
   const markdown = source.match(/!\[[^\]]*\]\(([^)\s]+)/);
   return markdown ? { src: markdown[1], focusY: DEFAULT_FOCUS_Y } : undefined;
 }

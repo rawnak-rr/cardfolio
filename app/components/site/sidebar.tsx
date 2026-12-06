@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { cardReturn } from '@/lib/card-return';
-import { homeNav, isNavActive, siteNav } from '@/lib/site-nav';
+import { CONTENT_ID, homeNav, isNavActive, siteNav } from '@/lib/site-nav';
 
 const ROW = '[data-tree-row]';
 
@@ -47,6 +47,30 @@ export function Sidebar() {
 
       const rows = Array.from(nav.querySelectorAll<HTMLElement>(ROW));
       const index = rows.indexOf(document.activeElement as HTMLElement);
+      const content = document.getElementById(CONTENT_ID);
+      const inContent = content?.contains(document.activeElement) ?? false;
+
+      if (event.key === 'ArrowRight') {
+        if (!content || inContent) return;
+        event.preventDefault();
+        content.focus({ preventScroll: true });
+        return;
+      }
+
+      if (event.key === 'ArrowLeft') {
+        if (index !== -1) return;
+        event.preventDefault();
+        (rows.find((row) => row.getAttribute('aria-current') === 'page') ?? rows[0])?.focus();
+        return;
+      }
+
+      if (inContent) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          router.push('/');
+        }
+        return;
+      }
 
       if (index === -1) {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -70,10 +94,6 @@ export function Sidebar() {
         case 'ArrowUp':
           event.preventDefault();
           rows[Math.max(index - 1, 0)].focus();
-          break;
-        case 'ArrowRight':
-          event.preventDefault();
-          rows[index].click();
           break;
         case 'Escape':
           event.preventDefault();

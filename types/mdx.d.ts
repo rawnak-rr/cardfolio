@@ -4,6 +4,7 @@ declare module "*.mdx" {
   export const frontmatter: {
     title: string;
     publishedAt: string;
+    cover?: string;
   };
 
   const MDXContent: ComponentType;
