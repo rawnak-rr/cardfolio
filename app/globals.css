@@ -16,15 +16,77 @@ body {
   border-bottom: 2px dotted rgba(0, 0, 0, 0.5);
 }
 
+.card-stage {
+  --ease-power2-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --ease-power2-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-power3-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-power3-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-power4-in-out: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+.card-stage[data-phase='away'],
+.card-stage[data-phase='leaving'] {
+  transform: translateY(-250%);
+}
+
+.card-stage[data-phase='returning'] {
+  transition: transform 0.6s var(--ease-power2-out);
+}
+
+.card-stage[data-phase='leaving'] {
+  transition: transform 0.6s var(--ease-power2-in) 0.5s;
+}
+
+.card-spin,
+.card-flip,
 .flip-card {
   position: relative;
   height: 100%;
   width: 100%;
   border-radius: inherit;
   transform-style: preserve-3d;
+}
+
+.card-spin {
+  transform: perspective(1600px) rotate(0deg);
+}
+
+.card-flip {
+  transform: rotateY(0deg);
+  transition: transform 1.1s var(--ease-power4-in-out);
+}
+
+.flip-card {
+  transform: rotateY(0deg) rotateX(0deg);
+  transition: transform 0.24s var(--ease-power3-out);
   box-shadow:
     0 40px 70px -24px rgba(15, 23, 42, 0.75),
     0 22px 32px -22px rgba(15, 23, 42, 0.55);
+}
+
+.flip-card[data-tilt='settle'] {
+  transition: transform 0.42s var(--ease-power2-out);
+}
+
+.card-stage[data-phase='away'] .card-spin,
+.card-stage[data-phase='leaving'] .card-spin {
+  transform: perspective(1600px) rotate(90deg);
+}
+
+.card-stage[data-phase='returning'] .card-spin {
+  transition: transform 0.6s var(--ease-power3-in-out) 0.5s;
+}
+
+.card-stage[data-phase='leaving'] .card-spin,
+.card-stage[data-phase='leaving'] .flip-card {
+  transition: transform 0.6s var(--ease-power3-in-out);
+}
+
+.card-stage[data-instant],
+.card-stage[data-instant] .card-spin,
+.card-stage[data-instant] .card-flip,
+.card-stage[data-instant] .flip-card {
+  transition: none;
 }
 
 .card-face {
@@ -37,6 +99,7 @@ body {
   padding: clamp(1.75rem, 4vw, 2.5rem);
   background-color: var(--color-accent);
   backface-visibility: hidden;
+  will-change: transform;
 }
 
 .card-front {

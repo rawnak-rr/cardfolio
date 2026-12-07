@@ -2,13 +2,25 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import gsap from 'gsap';
 import { Card } from '@/app/components/card';
 import { cardReturn } from '@/lib/card-return';
 import { links } from '@/lib/data';
 
 const TARGET_ENTER_PAD = 6;
 const TARGET_EXIT_PAD = 14;
+
+type Phase = 'away' | 'returning' | 'leaving';
+type TiltMode = 'follow' | 'settle';
+
+function transitionEnd(el: Element, property: string): Promise<boolean> {
+  const transition = el
+    .getAnimations()
+    .find(
+      (animation): animation is CSSTransition =>
+        animation instanceof CSSTransition && animation.transitionProperty === property,
+    );
+  return transition ? transition.finished.then(() => true, () => false) : Promise.resolve(true);
+}
 
 export function CardFolio() {
   const router = useRouter();
@@ -17,13 +29,47 @@ export function CardFolio() {
   const [showHint, setShowHint] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
+  const flipRef = useRef<HTMLDivElement>(null);
+  const spinRef = useRef<HTMLDivElement>(null);
   const cardContainerRef = useRef<HTMLDivElement>(null);
   const rotationState = useRef({ base: 0, tiltX: 0, tiltY: 0 });
   const levelTarget = useRef<Element | null>(null);
   const isRoutingClick = useRef(false);
   const isMousePointer = useRef(false);
   const isFlipping = useRef(false);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const phaseRun = useRef(0);
+
+  const setPhase = (phase: Phase | null) => {
+    const container = cardContainerRef.current;
+    if (!container) return;
+    phaseRun.current += 1;
+    if (phase) container.dataset.phase = phase;
+    else delete container.dataset.phase;
+  };
+
+  const setTilt = (tiltX: number, tiltY: number, mode: TiltMode) => {
+    const el = cardRef.current;
+    if (!el) return;
+    rotationState.current.tiltX = tiltX;
+    rotationState.current.tiltY = tiltY;
+    el.dataset.tilt = mode;
+    el.style.transform = `rotateY(${tiltY}deg) rotateX(${tiltX}deg)`;
+  };
+
+  const setFlip = (base: number) => {
+    rotationState.current.base = base;
+    if (flipRef.current) flipRef.current.style.transform = `rotateY(${base}deg)`;
+  };
+
+  const jumpTo = (phase: Phase | null) => {
+    const container = cardContainerRef.current;
+    if (!container) return;
+    container.dataset.instant = '';
+    setPhase(phase);
+    setTilt(0, 0, 'follow');
+    void container.offsetHeight;
+    delete container.dataset.instant;
+  };
 
   useEffect(() => {
     if (!localStorage.getItem('hasFlipped')) {
@@ -36,65 +82,33 @@ export function CardFolio() {
   }, [router]);
 
   useLayoutEffect(() => {
-    const el = cardRef.current;
-    const container = cardContainerRef.current;
-    if (!el || !container) return;
-    gsap.set(el, {
-      rotateX: 0,
-      rotateY: 0,
-      transformPerspective: 1600,
-      transformOrigin: '50% 50%',
+    const spin = spinRef.current;
+    if (!spin || !cardReturn.pending) return;
+
+    isFlipping.current = true;
+    setCardStable(false);
+    jumpTo('away');
+    setPhase('returning');
+    const run = phaseRun.current;
+    transitionEnd(spin, 'transform').then((finished) => {
+      if (!finished || run !== phaseRun.current) return;
+      setPhase(null);
+      cardReturn.pending = false;
+      isFlipping.current = false;
+      setCardStable(true);
     });
 
-    if (cardReturn.pending) {
-      isFlipping.current = true;
-      setCardStable(false);
-      gsap.set(container, { y: '-250%' });
-      gsap.set(el, { rotateZ: 90 });
-
-      const tl = gsap.timeline({
-        onComplete: () => {
-          cardReturn.pending = false;
-          isFlipping.current = false;
-          setCardStable(true);
-        },
-      });
-      timelineRef.current = tl;
-      tl.to(container, {
-        y: '0%',
-        duration: 0.6,
-        ease: 'power2.out',
-      }).to(
-        el,
-        {
-          rotateZ: 0,
-          duration: 0.6,
-          ease: 'power3.inOut',
-        },
-        '-=0.1',
-      );
-    }
-
     return () => {
-      gsap.killTweensOf(el);
-      timelineRef.current?.kill();
+      jumpTo(null);
+      isFlipping.current = false;
     };
   }, []);
 
   useEffect(() => {
-    const onPageShow = () => {
-      timelineRef.current?.kill();
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      jumpTo(null);
       isFlipping.current = false;
-      if (cardContainerRef.current) {
-        gsap.set(cardContainerRef.current, { y: '0%' });
-      }
-      if (cardRef.current) {
-        gsap.set(cardRef.current, {
-          rotateX: 0,
-          rotateY: rotationState.current.base,
-          rotateZ: 0,
-        });
-      }
       setCardStable(true);
     };
 
@@ -102,19 +116,17 @@ export function CardFolio() {
     return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
 
-  const animateFlip = () => {
-    if (!cardRef.current) return;
+  const animateFlip = (base: number) => {
+    const flip = flipRef.current;
+    if (!flip) return;
     isFlipping.current = true;
     setCardStable(false);
-    gsap.to(cardRef.current, {
-      rotateY: rotationState.current.base + rotationState.current.tiltY,
-      duration: 1.1,
-      ease: 'power4.inOut',
-      overwrite: 'auto',
-      onComplete: () => {
-        isFlipping.current = false;
-        setCardStable(true);
-      },
+    setFlip(base);
+    const run = phaseRun.current;
+    transitionEnd(flip, 'transform').then((finished) => {
+      if (!finished || run !== phaseRun.current) return;
+      isFlipping.current = false;
+      setCardStable(true);
     });
   };
 
@@ -160,34 +172,14 @@ export function CardFolio() {
     levelTarget.current = levelTargetAt(e.clientX, e.clientY);
 
     if (levelTarget.current) {
-      if (rotationState.current.tiltX || rotationState.current.tiltY) {
-        rotationState.current.tiltX = 0;
-        rotationState.current.tiltY = 0;
-        gsap.to(cardRef.current, {
-          rotateX: 0,
-          rotateY: rotationState.current.base,
-          duration: 0.24,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
+      if (rotationState.current.tiltX || rotationState.current.tiltY) setTilt(0, 0, 'follow');
       return;
     }
 
     const bounds = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - bounds.left) / bounds.width;
     const y = (e.clientY - bounds.top) / bounds.height;
-    const tiltY = (x - 0.5) * 10;
-    const tiltX = (0.5 - y) * 6;
-    rotationState.current.tiltX = tiltX;
-    rotationState.current.tiltY = tiltY;
-    gsap.to(cardRef.current, {
-      rotateX: tiltX,
-      rotateY: rotationState.current.base + tiltY,
-      duration: 0.24,
-      ease: 'power3.out',
-      overwrite: 'auto',
-    });
+    setTilt((0.5 - y) * 6, (x - 0.5) * 10, 'follow');
   };
 
   const handlePointerLeave = () => {
@@ -195,40 +187,21 @@ export function CardFolio() {
     isMousePointer.current = false;
     levelTarget.current = null;
     if (!wasMouse || !cardRef.current || isFlipping.current) return;
-    rotationState.current.tiltX = 0;
-    rotationState.current.tiltY = 0;
-    gsap.to(cardRef.current, {
-      rotateX: 0,
-      rotateY: rotationState.current.base,
-      duration: 0.42,
-      ease: 'power2.out',
-      overwrite: 'auto',
-    });
+    setTilt(0, 0, 'settle');
   };
 
   const animateCardExit = (onComplete: () => void) => {
+    const container = cardContainerRef.current;
+    if (!container) return;
     isFlipping.current = true;
     levelTarget.current = null;
     setCardStable(false);
-    timelineRef.current?.kill();
-    const tl = gsap.timeline({ onComplete });
-    timelineRef.current = tl;
-
-    tl.to(cardRef.current, {
-      rotateX: 0,
-      rotateY: rotationState.current.base,
-      rotateZ: 90,
-      duration: 0.6,
-      ease: 'power3.inOut',
-    }).to(
-      cardContainerRef.current,
-      {
-        y: '-250%',
-        duration: 0.6,
-        ease: 'power2.in',
-      },
-      '-=0.1',
-    );
+    setTilt(0, 0, 'follow');
+    setPhase('leaving');
+    const run = phaseRun.current;
+    transitionEnd(container, 'transform').then((finished) => {
+      if (finished && run === phaseRun.current) onComplete();
+    });
   };
 
   const handleLeaveClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -245,13 +218,12 @@ export function CardFolio() {
   const flipCard = (direction: 1 | -1) => {
     if (isFlipping.current) return;
     levelTarget.current = null;
-    rotationState.current.base += 180 * direction;
     setIsFlipped((f) => !f);
     if (showHint) {
       setShowHint(false);
       localStorage.setItem('hasFlipped', '1');
     }
-    animateFlip();
+    animateFlip(rotationState.current.base + 180 * direction);
   };
 
   const handleCardToggle = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -285,6 +257,8 @@ export function CardFolio() {
     <main className="min-h-screen flex flex-col items-center justify-center gap-6 px-6 py-12 overflow-hidden">
       <Card
         cardRef={cardRef}
+        flipRef={flipRef}
+        spinRef={spinRef}
         cardContainerRef={cardContainerRef}
         isFlipped={isFlipped}
         onCardToggle={handleCardToggle}
