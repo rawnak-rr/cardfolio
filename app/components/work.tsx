@@ -8,9 +8,9 @@ export function Work() {
 
   return (
     <div className="space-y-8">
-      {workItems.map((item) => {
+      {workItems.map((item, index) => {
         const isExpanded = item.company === openCompany;
-        const summaryId = `work-${item.company.replace(/\W+/g, '-').toLowerCase()}`;
+        const summaryId = `work-summary-${index}`;
 
         return (
           <section key={item.company}>
@@ -30,7 +30,7 @@ export function Work() {
 
             <div
               id={summaryId}
-              className="tree-children"
+              className="collapsible"
               data-collapsed={!isExpanded}
               inert={!isExpanded}
             >

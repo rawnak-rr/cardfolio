@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/app/components/site/page-header';
-import { formatPostDate, getAllPosts, getPost } from '@/lib/posts';
+import { formatPostDate, getPost, posts } from '@/lib/posts';
 import { shareMetadata } from '@/lib/seo';
 
 type PostPageProps = {
@@ -11,7 +11,7 @@ type PostPageProps = {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  return posts.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
@@ -25,11 +25,8 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
 }
 
 export default async function PostPage({ params }: PostPageProps) {
-  const { slug } = await params;
-  const post = getPost(slug);
+  const post = getPost((await params).slug);
   if (!post) notFound();
-
-  const { Content } = post;
 
   return (
     <article>
@@ -44,7 +41,7 @@ export default async function PostPage({ params }: PostPageProps) {
       />
 
       <div className="mt-12 [&>:first-child]:!mt-0">
-        <Content />
+        <post.Content />
       </div>
     </article>
   );

@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { homeNav, isNavActive, siteNav, type SiteNavEntry } from "@/lib/site-nav";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { homeNav, isNavActive, siteNav, type SiteNavEntry } from '@/lib/site-nav';
 
 const split = Math.ceil(siteNav.length / 2);
 const left = siteNav.slice(0, split);
 const right = siteNav.slice(split);
 
 const tabClass =
-  "px-2 py-1 text-muted transition-colors aria-[current=page]:bg-accent aria-[current=page]:text-black";
+  'px-2 py-1 text-muted transition-colors aria-[current=page]:bg-accent aria-[current=page]:text-black';
 
 export function MobileBar() {
   const pathname = usePathname();
@@ -18,7 +18,7 @@ export function MobileBar() {
     <Link
       key={href}
       href={href}
-      aria-current={isNavActive(pathname, href) ? "page" : undefined}
+      aria-current={isNavActive(pathname, href) ? 'page' : undefined}
       className={tabClass}
     >
       {label}

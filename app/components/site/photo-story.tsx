@@ -29,17 +29,11 @@ export function PhotoNote({ alt, children, side = 'left', ...imageProps }: Photo
           loading="lazy"
         />
       </figure>
-      <div className="body-text [&>p]:m-0">
-        {children}
-      </div>
+      <div className="body-text [&>p]:m-0">{children}</div>
     </section>
   );
 }
 
 export function StorySummary({ children }: { children: ReactNode }) {
-  return (
-    <footer className="body-text [&>p]:m-0">
-      {children}
-    </footer>
-  );
+  return <footer className="body-text [&>p]:m-0">{children}</footer>;
 }

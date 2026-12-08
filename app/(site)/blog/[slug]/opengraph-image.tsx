@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
 import type { PostImage } from '@/lib/post-text';
-import { getAllPosts, getPost } from '@/lib/posts';
+import { getPost, posts } from '@/lib/posts';
 import { shareImageSize } from '@/lib/seo';
 
 type ImageProps = { params: { slug: string } };
@@ -12,19 +12,27 @@ export const contentType = 'image/png';
 export const alt = 'A photo from the post';
 
 export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
+  return posts.map(({ slug }) => ({ slug }));
+}
+
+const PNG_SIGNATURE = 0x89504e47;
+const JPEG_TABLE_MARKERS = [0xffc4, 0xffc8, 0xffcc];
+
+function isPng(bytes: Buffer) {
+  return bytes.readUInt32BE(0) === PNG_SIGNATURE;
+}
+
+function isJpegFrameHeader(marker: number) {
+  return marker >= 0xffc0 && marker <= 0xffcf && !JPEG_TABLE_MARKERS.includes(marker);
 }
 
 function imageDimensions(bytes: Buffer) {
-  if (bytes.readUInt32BE(0) === 0x89504e47) {
-    return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
-  }
-  for (let offset = 2; offset < bytes.length; ) {
-    const marker = bytes.readUInt16BE(offset);
-    if (marker >= 0xffc0 && marker <= 0xffcf && ![0xffc4, 0xffc8, 0xffcc].includes(marker)) {
-      return { width: bytes.readUInt16BE(offset + 7), height: bytes.readUInt16BE(offset + 5) };
+  if (isPng(bytes)) return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+
+  for (let segment = 2; segment < bytes.length; segment += 2 + bytes.readUInt16BE(segment + 2)) {
+    if (isJpegFrameHeader(bytes.readUInt16BE(segment))) {
+      return { width: bytes.readUInt16BE(segment + 7), height: bytes.readUInt16BE(segment + 5) };
     }
-    offset += 2 + bytes.readUInt16BE(offset + 2);
   }
   throw new Error('Unsupported image format');
 }
@@ -32,16 +40,14 @@ function imageDimensions(bytes: Buffer) {
 async function croppedPhoto({ src, focusY }: PostImage) {
   const bytes = await readFile(path.join(process.cwd(), 'public', src));
   const { width, height } = imageDimensions(bytes);
-  const scale = Math.max(size.width / width, size.height / height);
-  const scaled = { width: width * scale, height: height * scale };
-  const mime = bytes.readUInt32BE(0) === 0x89504e47 ? 'image/png' : 'image/jpeg';
+  const coverScale = Math.max(size.width / width, size.height / height);
+  const scaled = { width: width * coverScale, height: height * coverScale };
 
   return (
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
     <img
-      src={`data:${mime};base64,${bytes.toString('base64')}`}
-      width={scaled.width}
-      height={scaled.height}
+      src={`data:image/${isPng(bytes) ? 'png' : 'jpeg'};base64,${bytes.toString('base64')}`}
+      {...scaled}
       style={{
         position: 'absolute',
         left: (size.width - scaled.width) / 2,

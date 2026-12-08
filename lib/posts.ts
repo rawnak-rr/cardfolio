@@ -1,73 +1,48 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ComponentType } from 'react';
 import { excerpt, postImage, postProse, readingTime, type PostImage } from '@/lib/post-text';
 
-import RodeoTrap, { frontmatter as rodeoTrapMeta } from '@/content/posts/rodeo-trap.mdx';
-import ShortSpanMemory, {
-  frontmatter as shortSpanMemoryMeta,
-} from '@/content/posts/short-span-memory.mdx';
-import TrackDayAtRedbackRacing, {
-  frontmatter as trackDayAtRedbackRacingMeta,
-} from '@/content/posts/track-day-at-redback-racing.mdx';
-
-export type PostFrontmatter = {
-  title: string;
-  publishedAt: string;
-  cover?: string;
-  project?: string;
+type PostModule = {
+  default: ComponentType;
+  frontmatter: { title: string; publishedAt: string; cover?: string; project?: string };
 };
 
-type PostStats = {
+type Post = PostModule['frontmatter'] & {
+  slug: string;
   readingTime: number;
   excerpt: string;
   image?: PostImage;
+  Content: ComponentType;
 };
 
-export type Post = PostFrontmatter &
-  PostStats & {
-    slug: string;
-    Content: ComponentType;
-  };
+const POSTS_DIR = path.join(process.cwd(), 'content/posts');
 
-export type PostSummary = Omit<Post, 'Content'>;
-
-function postStats(slug: string, cover?: string): PostStats {
-  const source = readFileSync(path.join(process.cwd(), 'content/posts', `${slug}.mdx`), 'utf8');
+async function loadPost(slug: string): Promise<Post> {
+  const { default: Content, frontmatter }: PostModule = await import(`@/content/posts/${slug}.mdx`);
+  const source = readFileSync(path.join(POSTS_DIR, `${slug}.mdx`), 'utf8');
   const prose = postProse(source);
+
   return {
+    ...frontmatter,
+    slug,
     readingTime: readingTime(prose),
     excerpt: excerpt(prose),
-    image: postImage(source, cover),
+    image: postImage(source, frontmatter.cover),
+    Content,
   };
 }
 
-function post(slug: string, meta: PostFrontmatter, Content: ComponentType): Post {
-  return { slug, ...meta, ...postStats(slug, meta.cover), Content };
-}
+const slugs = readdirSync(POSTS_DIR).flatMap((file) =>
+  path.extname(file) === '.mdx' ? path.basename(file, '.mdx') : [],
+);
 
-const postRegistry: Post[] = [
-  post('rodeo-trap', rodeoTrapMeta, RodeoTrap),
-  post('short-span-memory', shortSpanMemoryMeta, ShortSpanMemory),
-  post('track-day-at-redback-racing', trackDayAtRedbackRacingMeta, TrackDayAtRedbackRacing),
-];
-
-export function getAllPosts(): Post[] {
-  return postRegistry.toSorted(
-    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-  );
-}
+export const posts = (await Promise.all(slugs.map(loadPost))).sort((a, b) =>
+  b.publishedAt.localeCompare(a.publishedAt),
+);
 
 export function getPost(slug: string): Post | undefined {
-  return postRegistry.find((post) => post.slug === slug);
-}
-
-export function getPostSummaries(): PostSummary[] {
-  return getAllPosts().map(({ Content: _, ...summary }) => summary);
-}
-
-export function getPostsForProject(project: string): PostSummary[] {
-  return getPostSummaries().filter((post) => post.project === project);
+  return posts.find((post) => post.slug === slug);
 }
 
 export function formatPostDate(date: string): string {

@@ -1,4 +1,4 @@
-export type Project = {
+type Project = {
   slug: string;
   name: string;
   tagline: string;

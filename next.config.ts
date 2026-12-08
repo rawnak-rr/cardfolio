@@ -1,6 +1,5 @@
 import type { NextConfig } from 'next';
 import createMDX from '@next/mdx';
-import path from 'path';
 
 const withMDX = createMDX({
   options: {
@@ -12,7 +11,7 @@ const withMDX = createMDX({
 });
 
 const nextConfig: NextConfig = {
-  outputFileTracingRoot: path.join(__dirname),
+  outputFileTracingRoot: __dirname,
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
 };
 

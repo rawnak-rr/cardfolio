@@ -8,7 +8,7 @@ export const viewport: Viewport = { themeColor: '#161615' };
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-page text-ink md:grid md:grid-cols-[19rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-surface text-ink md:grid md:grid-cols-[19rem_minmax(0,1fr)]">
       <aside className="hidden md:sticky md:bg-nav md:top-0 md:block md:h-dvh md:overflow-y-auto md:pl-8 md:pr-4 md:pt-24 md:pb-14">
         <Sidebar />
       </aside>

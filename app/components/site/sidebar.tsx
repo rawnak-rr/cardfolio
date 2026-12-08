@@ -6,16 +6,6 @@ import { useEffect, useRef } from 'react';
 import { cardReturn } from '@/lib/card-return';
 import { CONTENT_ID, homeNav, isNavActive, siteNav } from '@/lib/site-nav';
 
-const ROW = '[data-tree-row]';
-
-function isEditableTarget(target: EventTarget | null) {
-  return (
-    target instanceof HTMLElement &&
-    (target.isContentEditable ||
-      target.closest("input, textarea, select, [contenteditable='true']") !== null)
-  );
-}
-
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
@@ -26,80 +16,44 @@ export function Sidebar() {
   }, []);
 
   useEffect(() => {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && navRef.current?.contains(active)) active.blur();
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && navRef.current?.contains(focused)) focused.blur();
   }, [pathname]);
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        isEditableTarget(event.target)
-      ) {
-        return;
-      }
-
-      const nav = navRef.current;
-      if (!nav) return;
-
-      const rows = Array.from(nav.querySelectorAll<HTMLElement>(ROW));
-      const index = rows.indexOf(document.activeElement as HTMLElement);
+    const keyAction = (key: string) => {
       const content = document.getElementById(CONTENT_ID);
-      const inContent = content?.contains(document.activeElement) ?? false;
+      if (!navRef.current || !content) return;
 
-      if (event.key === 'ArrowRight') {
-        if (!content || inContent) return;
-        event.preventDefault();
-        content.focus({ preventScroll: true });
-        return;
-      }
+      const rows = Array.from(navRef.current.querySelectorAll('a'));
+      const focusedRow = rows.findIndex((row) => row === document.activeElement);
+      const currentRow = rows.findIndex((row) => row.matches('[aria-current="page"]'));
+      const startRow = focusedRow === -1 ? currentRow : focusedRow;
+      const isInContent = content.contains(document.activeElement);
+      const focusRow = (index: number) => () =>
+        rows[Math.min(Math.max(index, 0), rows.length - 1)].focus();
 
-      if (event.key === 'ArrowLeft') {
-        if (index !== -1) return;
-        event.preventDefault();
-        (rows.find((row) => row.getAttribute('aria-current') === 'page') ?? rows[0])?.focus();
-        return;
-      }
-
-      if (inContent) {
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          router.push('/');
-        }
-        return;
-      }
-
-      if (index === -1) {
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-          event.preventDefault();
-          const current = rows.findIndex((row) => row.getAttribute('aria-current') === 'page');
-          const step = event.key === 'ArrowDown' ? 1 : -1;
-          const next = current === -1 ? 0 : Math.min(Math.max(current + step, 0), rows.length - 1);
-          rows[next]?.focus();
-        } else if (event.key === 'Escape') {
-          event.preventDefault();
-          router.push('/');
-        }
-        return;
-      }
-
-      switch (event.key) {
+      switch (key) {
+        case 'ArrowRight':
+          return isInContent ? undefined : () => content.focus({ preventScroll: true });
+        case 'ArrowLeft':
+          return focusedRow === -1 ? focusRow(currentRow) : undefined;
         case 'ArrowDown':
-          event.preventDefault();
-          rows[Math.min(index + 1, rows.length - 1)].focus();
-          break;
+          return isInContent ? undefined : focusRow(startRow + 1);
         case 'ArrowUp':
-          event.preventDefault();
-          rows[Math.max(index - 1, 0)].focus();
-          break;
+          return isInContent ? undefined : focusRow(startRow - 1);
         case 'Escape':
-          event.preventDefault();
-          rows[index].blur();
-          break;
+          return focusedRow === -1 ? () => router.push('/') : () => rows[focusedRow].blur();
       }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const action = keyAction(event.key);
+      if (!action) return;
+      event.preventDefault();
+      action();
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -108,7 +62,7 @@ export function Sidebar() {
 
   return (
     <nav ref={navRef} aria-label="Site" className="text-sm">
-      <Link href={homeNav.href} data-tree-row className="tree-row !px-0 !text-ink">
+      <Link href={homeNav.href} className="tree-row !px-0 !text-ink">
         {homeNav.label}
       </Link>
 
@@ -117,7 +71,6 @@ export function Sidebar() {
           <li key={href}>
             <Link
               href={href}
-              data-tree-row
               aria-current={isNavActive(pathname, href) ? 'page' : undefined}
               className="tree-row"
             >

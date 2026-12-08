@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
+import { PageSection } from "@/app/components/site/page-section";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("summary");
 
 export default function SummaryPage() {
   return (
-    <section aria-labelledby="summary-title" className="space-y-6">
-      <h1 id="summary-title" className="sr-only">
-        summary
-      </h1>
+    <PageSection title="summary" className="space-y-6">
       <p className="body-text">
         Hi, I&apos;m Rawnak. I study CompSci at UNSW, work as a software
         engineer at{" "}
@@ -53,6 +51,6 @@ export default function SummaryPage() {
         movies, and listening to music. I love discussing the things I
         read/watch/listen to, and writing about them too.
       </p>
-    </section>
+    </PageSection>
   );
 }

@@ -12,14 +12,7 @@ export const links = {
   summary: "/summary",
 };
 
-export type WorkItem = {
-  company: string;
-  role: string;
-  date: string;
-  summary: string;
-};
-
-export const workItems: WorkItem[] = [
+export const workItems = [
   {
     company: "Sideway",
     role: "Software Engineer",
@@ -31,7 +24,7 @@ export const workItems: WorkItem[] = [
     role: "Software Engineer, Vehicle Analytics",
     date: "Mar 2026 - Present",
     summary:
-      "i build and maintain our telemetry website which our engineers use to monitor data, compare car setups, watch the livestream for trackdays and manage the whole team's calendara and logging",
+      "i build and maintain our telemetry website which our engineers use to monitor data, compare car setups, watch the livestream for trackdays and manage the whole team's calendar and logging",
   },
   {
     company: "Leibniz Education",
@@ -45,6 +38,6 @@ export const workItems: WorkItem[] = [
     role: "Founder & Software Engineer",
     date: "Apr 2025 - Mar 2026",
     summary:
-      "i wanted to play pickup soccer but finding games was painful.find games, book fields, get matched with people near you and the whole algorithm improves the more you play.",
+      "i wanted to play pickup soccer but finding games was painful. find games, book fields, get matched with people near you and the whole algorithm improves the more you play.",
   },
 ];

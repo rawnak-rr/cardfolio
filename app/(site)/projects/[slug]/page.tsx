@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { PageHeader } from '@/app/components/site/page-header';
-import { formatPostDate, getPostsForProject } from '@/lib/posts';
+import { formatPostDate, posts } from '@/lib/posts';
 import { getProject, projects } from '@/lib/projects';
 import { shareMetadata } from '@/lib/seo';
 
@@ -27,14 +27,12 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   });
 }
 
-const headingClass = 'text-[0.7rem] text-muted';
-
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
 
-  const writing = getPostsForProject(slug);
+  const writing = posts.filter((post) => post.project === slug);
 
   return (
     <article>
@@ -65,7 +63,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
       {writing.length > 0 ? (
         <section aria-labelledby="project-writing" className="mt-14">
-          <h2 id="project-writing" className={headingClass}>
+          <h2 id="project-writing" className="text-[0.7rem] text-muted">
             writing
           </h2>
           <ul className="mt-3 space-y-2 text-[0.95rem]">

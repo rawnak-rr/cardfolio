@@ -1,12 +1,28 @@
 const WORDS_PER_MINUTE = 230;
 const EXCERPT_MAX_LENGTH = 200;
+const DEFAULT_FOCUS_Y = 0.45;
+
+const FRONTMATTER = /^---\n[\s\S]*?\n---\n/;
+const JSX_TAG = /<[^>]*>/g;
+const MARKDOWN_LINK = /\[([^\]]*)\]\([^)]*\)/g;
+const ESCAPED_CHAR_OR_EMPHASIS = /\\(.)|[_*]+/g;
+const MARKDOWN_IMAGE = /!\[[^\]]*\]\(([^)\s]+)/;
+const TAG_WITH_SRC = /<\w+\b[^>]*\bsrc="([^"]+)"[^>]*>/g;
+const OBJECT_POSITION_Y_CLASS = /^object-\[(?:[\d.]+%_)?([\d.]+)%\]$/;
+const FOCUS_Y_BY_CLASS: Record<string, number> = {
+  'object-top': 0,
+  'object-center': 0.5,
+  'object-bottom': 1,
+};
+
+export type PostImage = { src: string; focusY: number };
 
 export function postProse(source: string): string {
   return source
-    .replace(/^---\n[\s\S]*?\n---\n/, '')
-    .replace(/<[^>]*>/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\\(.)|[_*]+/g, (_, escaped?: string) => escaped ?? '');
+    .replace(FRONTMATTER, '')
+    .replace(JSX_TAG, '')
+    .replace(MARKDOWN_LINK, '$1')
+    .replace(ESCAPED_CHAR_OR_EMPHASIS, (_, escaped?: string) => escaped ?? '');
 }
 
 export function readingTime(prose: string): number {
@@ -15,50 +31,40 @@ export function readingTime(prose: string): number {
 }
 
 export function excerpt(prose: string): string {
-  const paragraph =
+  const firstParagraph =
     prose
       .split(/\n\s*\n/)
       .map((block) => block.replace(/\s+/g, ' ').trim())
       .find(Boolean) ?? '';
-  if (paragraph.length <= EXCERPT_MAX_LENGTH) return paragraph;
+  if (firstParagraph.length <= EXCERPT_MAX_LENGTH) return firstParagraph;
 
-  let text = '';
-  for (const sentence of paragraph.split(/(?<=[.!?])\s+/)) {
-    const next = text ? `${text} ${sentence}` : sentence;
+  let wholeSentences = '';
+  for (const sentence of firstParagraph.split(/(?<=[.!?])\s+/)) {
+    const next = wholeSentences ? `${wholeSentences} ${sentence}` : sentence;
     if (next.length > EXCERPT_MAX_LENGTH) break;
-    text = next;
+    wholeSentences = next;
   }
-  if (text) return text;
+  if (wholeSentences) return wholeSentences;
 
-  const cut = paragraph.slice(0, EXCERPT_MAX_LENGTH);
-  return `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+  const truncated = firstParagraph.slice(0, EXCERPT_MAX_LENGTH);
+  return `${truncated.slice(0, truncated.lastIndexOf(' '))}…`;
 }
 
-export type PostImage = { src: string; focusY: number };
-
-const DEFAULT_FOCUS_Y = 0.45;
-const FOCUS_CLASSES: Record<string, number> = {
-  'object-top': 0,
-  'object-center': 0.5,
-  'object-bottom': 1,
-};
-const IMAGE_TAG = /<\w+\b[^>]*\bsrc="([^"]+)"[^>]*>/g;
-
 function focusY(tag: string): number {
-  const classes = tag.match(/className="([^"]*)"/)?.[1].split(/\s+/) ?? [];
-  for (const name of classes) {
-    if (name in FOCUS_CLASSES) return FOCUS_CLASSES[name];
-    const arbitrary = name.match(/^object-\[(?:[\d.]+%_)?([\d.]+)%\]$/);
-    if (arbitrary) return Number(arbitrary[1]) / 100;
+  const classNames = tag.match(/className="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+  for (const className of classNames) {
+    if (className in FOCUS_Y_BY_CLASS) return FOCUS_Y_BY_CLASS[className];
+    const percent = className.match(OBJECT_POSITION_Y_CLASS)?.[1];
+    if (percent) return Number(percent) / 100;
   }
   return DEFAULT_FOCUS_Y;
 }
 
 export function postImage(source: string, cover?: string): PostImage | undefined {
-  const tags = Array.from(source.matchAll(IMAGE_TAG));
-  const tag = cover ? tags.find((match) => match[1] === cover) : tags[0];
+  const tags = Array.from(source.matchAll(TAG_WITH_SRC));
+  const tag = cover ? tags.find(([, src]) => src === cover) : tags[0];
   if (tag) return { src: tag[1], focusY: focusY(tag[0]) };
-  if (cover) return { src: cover, focusY: DEFAULT_FOCUS_Y };
-  const markdown = source.match(/!\[[^\]]*\]\(([^)\s]+)/);
-  return markdown ? { src: markdown[1], focusY: DEFAULT_FOCUS_Y } : undefined;
+
+  const src = cover ?? source.match(MARKDOWN_IMAGE)?.[1];
+  return src ? { src, focusY: DEFAULT_FOCUS_Y } : undefined;
 }

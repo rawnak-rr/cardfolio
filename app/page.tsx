@@ -5,14 +5,11 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = pageMetadata('home');
 
 export default function Page() {
-  const jsonLd = [websiteJsonLd(), personJsonLd()];
-
   return (
     <>
       <script
         type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify([websiteJsonLd(), personJsonLd()]) }}
       />
       <CardFolio />
     </>

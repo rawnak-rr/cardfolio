@@ -1,4 +1,4 @@
-import type { Metadata, MetadataRoute } from 'next';
+import type { Metadata } from 'next';
 import { links, profile, workItems } from '@/lib/data';
 
 export const siteUrl = 'https://www.rawnakk.me';
@@ -57,7 +57,7 @@ export const routeMetadata = {
   },
 } as const;
 
-export function absoluteUrl(path = '/') {
+export function absoluteUrl(path: string) {
   return new URL(path, siteUrl).toString();
 }
 
@@ -107,17 +107,6 @@ export function shareMetadata(
 
 export function pageMetadata(key: keyof typeof routeMetadata): Metadata {
   return shareMetadata(routeMetadata[key]);
-}
-
-export function getSitemapEntries(): MetadataRoute.Sitemap {
-  const now = new Date();
-
-  return Object.values(routeMetadata).map((route) => ({
-    url: absoluteUrl(route.path),
-    lastModified: now,
-    changeFrequency: 'monthly',
-    priority: route.path === '/' ? 1 : 0.7,
-  }));
 }
 
 export function personJsonLd() {
